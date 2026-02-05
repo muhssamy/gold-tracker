@@ -12,30 +12,32 @@ def create_app():
     app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key")
 
     # Configure logging
-    if not os.path.exists("logs"):
-        os.makedirs("logs")
+    log_dir = os.environ.get("LOG_DIR", "logs")
 
-    # Set up logging
-    file_handler = RotatingFileHandler(
-        "logs/gold_tracker.log", maxBytes=10240, backupCount=10
-    )
-    file_handler.setFormatter(
-        logging.Formatter(
-            "%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]"
-        )
-    )
-    file_handler.setLevel(logging.INFO)
-
-    # Add console handler for Docker logs
+    # Add console handler (always available, Azure captures stdout)
     console_handler = logging.StreamHandler()
     console_handler.setLevel(logging.INFO)
     console_handler.setFormatter(
         logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
     )
-
-    # Configure app logger
-    app.logger.addHandler(file_handler)
     app.logger.addHandler(console_handler)
+
+    # Try to set up file logging; fall back to console-only if directory isn't writable
+    try:
+        os.makedirs(log_dir, exist_ok=True)
+        file_handler = RotatingFileHandler(
+            os.path.join(log_dir, "gold_tracker.log"), maxBytes=10240, backupCount=10
+        )
+        file_handler.setFormatter(
+            logging.Formatter(
+                "%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]"
+            )
+        )
+        file_handler.setLevel(logging.INFO)
+        app.logger.addHandler(file_handler)
+    except (OSError, PermissionError):
+        app.logger.warning("Could not create file log handler, using console only")
+
     app.logger.setLevel(logging.INFO)
     app.logger.info("Gold Tracker startup")
 

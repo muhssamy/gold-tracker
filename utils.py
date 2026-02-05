@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 
 # File to store purchases
-DATA_DIR = "data"
+DATA_DIR = os.environ.get("DATA_DIR", "data")
 PURCHASES_FILE = os.path.join(DATA_DIR, "purchases.json")
 
 # Ensure data directory exists

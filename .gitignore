@@ -90,3 +90,6 @@ venv.bak/
 # Temporary files
 tmp/
 temp/
+
+# Azure
+.azure/
