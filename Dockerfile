@@ -27,7 +27,7 @@ EXPOSE 8855
 ENV PORT=8855 \
     GOLD_API_KEY="" \
     SECRET_KEY="dev-only-key-replace-in-production" \
-    WORKERS=4
+    WORKERS=2
 
 # Run with Gunicorn for production
-CMD gunicorn --bind 0.0.0.0:${PORT} --workers ${WORKERS} --access-logfile - --error-logfile - app:app
+CMD gunicorn --bind 0.0.0.0:${PORT} --workers ${WORKERS} --timeout 120 --access-logfile - --error-logfile - app:app

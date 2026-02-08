@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir /s /b C:Samygold-tracker)",
+      "Bash(git add:*)"
+    ]
+  }
+}
